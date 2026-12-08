@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Mini-Game Arcade</title>
+    <!-- Google AdSense Head Script Placeholder -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #121212; color: #ffffff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        header { width: 100%; background: #1f1f1f; padding: 20px; text-align: center; border-bottom: 2px solid #333; }
+        .main-layout { display: flex; justify-content: center; width: 100%; max-width: 1400px; margin-top: 20px; gap: 20px; padding: 0 20px; }
+        .ad-sidebar { width: 160px; min-height: 600px; background: #1e1e1e; border: 1px dashed #555; display: flex; align-items: center; justify-content: center; text-align: center; color: #888; font-size: 14px; }
+        .ad-banner { width: 728px; height: 90px; background: #1e1e1e; border: 1px dashed #555; margin: 20px auto; display: flex; align-items: center; justify-content: center; color: #888; font-size: 14px; }
+        .arcade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; flex: 1; }
+        .game-card { background: #1e1e1e; border: 1px solid #333; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .game-card h2 { margin-bottom: 10px; color: #4caf50; }
+        .status { margin-bottom: 10px; font-weight: bold; min-height: 24px; }
+        button { background: #4caf50; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; margin-top: 10px; }
+        button:hover { background: #45a049; }
+
+        /* Tic-Tac-Toe */
+        .ttt-board { display: grid; grid-template-columns: repeat(3, 80px); gap: 5px; }
+        .ttt-cell { width: 80px; height: 80px; background: #2c2c2c; border: 1px solid #444; font-size: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; }
+        .ttt-cell:hover { background: #383838; }
+
+        /* Whack-a-Mole / Target Clicker */
+        .target-area { width: 300px; height: 250px; background: #2c2c2c; position: relative; border: 1px solid #444; overflow: hidden; cursor: crosshair; }
+        .target { width: 35px; height: 35px; background: #ff5252; border-radius: 50%; position: absolute; cursor: pointer; }
+
+        /* Memory Match */
+        .mem-board { display: grid; grid-template-columns: repeat(4, 60px); gap: 8px; }
+        .mem-card { width: 60px; height: 60px; background: #3f51b5; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; border-radius: 4px; user-select: none; }
+        .mem-card.flipped { background: #2c2c2c; border: 1px solid #555; }
+
+        /* Rock Paper Scissors */
+        .rps-buttons { display: flex; gap: 10px; margin: 15px 0; }
+        .rps-btn { font-size: 24px; padding: 10px 20px; background: #2c2c2c; border: 1px solid #555; }
+        .rps-btn:hover { background: #3c3c3c; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>PC Desktop Game Arcade</h1>
+    </header>
+
+    <!-- Top Leaderboard Ad Placeholder (728x90) -->
+    <div class="ad-banner">
+        <!-- Replace with Google AdSense Display Ad Unit -->
+        AdSense Leaderboard (728x90)
+    </div>
+
+    <div class="main-layout">
+        <!-- Left Skyscraper Ad Placeholder (160x600) -->
+        <aside class="ad-sidebar">
+            <!-- Replace with Google AdSense Sidebar Ad Unit -->
+            AdSense Skyscraper<br>(160x600)
+        </aside>
+
+        <!-- Games Container -->
+        <main class="arcade-grid">
+            
+            <!-- Game 1: Tic-Tac-Toe vs Computer AI -->
+            <div class="game-card">
+                <h2>Tic-Tac-Toe (vs Computer)</h2>
+                <div class="status" id="ttt-status">Your Turn (X)</div>
+                <div class="ttt-board" id="ttt-board"></div>
+                <button onclick="resetTTT()">Restart Game</button>
+            </div>
+
+            <!-- Game 2: Mouse Aim Trainer -->
+            <div class="game-card">
+                <h2>Mouse Aim Trainer</h2>
+                <div class="status">Score: <span id="aim-score">0</span> | Time: <span id="aim-time">30</span>s</div>
+                <div class="target-area" id="target-area">
+                    <div class="target" id="target" style="display:none;" onclick="hitTarget()"></div>
+                </div>
+                <button onclick="startAimGame()">Start Aim Test</button>
+            </div>
+
+            <!-- Game 3: Memory Match -->
+            <div class="game-card">
+                <h2>Memory Match</h2>
+                <div class="status" id="mem-status">Pairs Found: 0 / 6</div>
+                <div class="mem-board" id="mem-board"></div>
+                <button onclick="initMemory()">Reset Board</button>
+            </div>
+
+            <!-- Game 4: Rock Paper Scissors vs Computer -->
+            <div class="game-card">
+                <h2>Rock Paper Scissors (vs AI)</h2>
+                <div class="status" id="rps-status">Choose your weapon!</div>
+                <div class="rps-buttons">
+                    <button class="rps-btn" onclick="playRPS('Rock')">🪨</button>
+                    <button class="rps-btn" onclick="playRPS('Paper')">📄</button>
+                    <button class="rps-btn" onclick="playRPS('Scissors')">✂️</button>
+                </div>
+                <div id="rps-score">Player: 0 | Computer: 0</div>
+            </div>
+
+        </main>
+
+        <!-- Right Skyscraper Ad Placeholder (160x600) -->
+        <aside class="ad-sidebar">
+            <!-- Replace with Google AdSense Sidebar Ad Unit -->
+            AdSense Skyscraper<br>(160x600)
+        </aside>
+    </div>
+
+    <script>
+        /* --- 1. TIC-TAC-TOE (VS COMPUTER AI) --- */
+        let tttState = Array(9).fill('');
+        let tttActive = true;
+        const winCombos = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+        function renderTTT() {
+            const board = document.getElementById('ttt-board');
+            board.innerHTML = '';
+            tttState.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'ttt-cell';
+                cell.innerText = val;
+                cell.onclick = () => playerMoveTTT(idx);
+                board.appendChild(cell);
+            });
+        }
+
+        function playerMoveTTT(idx) {
+            if (!tttActive || tttState[idx] !== '') return;
+            tttState[idx] = 'X';
+            renderTTT();
+            if (checkWin('X')) { document.getElementById('ttt-status').innerText = 'You Win!'; tttActive = false; return; }
+            if (!tttState.includes('')) { document.getElementById('ttt-status').innerText = 'Draw!'; tttActive = false; return; }
+            
+            document.getElementById('ttt-status').innerText = 'Computer thinking...';
+            tttActive = false;
+            setTimeout(computerMoveTTT, 400);
+        }
+
+        function computerMoveTTT() {
+            let move = findBestMove('O') ?? findBestMove('X');
+            if (move === null) {
+                const empty = tttState.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+                move = empty[Math.floor(Math.random() * empty.length)];
+            }
+            tttState[move] = 'O';
+            renderTTT();
+            if (checkWin('O')) { document.getElementById('ttt-status').innerText = 'Computer Wins!'; return; }
+            if (!tttState.includes('')) { document.getElementById('ttt-status').innerText = 'Draw!'; return; }
+            document.getElementById('ttt-status').innerText = 'Your Turn (X)';
+            tttActive = true;
+        }
+
+        function findBestMove(player) {
+            for (let combo of winCombos) {
+                const vals = combo.map(i => tttState[i]);
+                if (vals.filter(v => v === player).length === 2 && vals.includes('')) {
+                    return combo[vals.indexOf('')];
+                }
+            }
+            return null;
+        }
+
+        function checkWin(player) {
+            return winCombos.some(combo => combo.every(i => tttState[i] === player));
+        }
+
+        function resetTTT() {
+            tttState = Array(9).fill('');
+            tttActive = true;
+            document.getElementById('ttt-status').innerText = 'Your Turn (X)';
+            renderTTT();
+        }
+        renderTTT();
+
+        /* --- 2. MOUSE AIM TRAINER --- */
+        let aimScore = 0, aimTime = 30, aimInterval;
+        function startAimGame() {
+            clearInterval(aimInterval);
+            aimScore = 0; aimTime = 30;
+            document.getElementById('aim-score').innerText = aimScore;
+            document.getElementById('aim-time').innerText = aimTime;
+            document.getElementById('target').style.display = 'block';
+            moveTarget();
+            aimInterval = setInterval(() => {
+                aimTime--;
+                document.getElementById('aim-time').innerText = aimTime;
+                if (aimTime <= 0) {
+                    clearInterval(aimInterval);
+                    document.getElementById('target').style.display = 'none';
+                    alert('Time Up! Final Score: ' + aimScore);
+                }
+            }, 1000);
+        }
+
+        function moveTarget() {
+            const area = document.getElementById('target-area');
+            const target = document.getElementById('target');
+            target.style.left = Math.floor(Math.random() * (area.clientWidth - 35)) + 'px';
+            target.style.top = Math.floor(Math.random() * (area.clientHeight - 35)) + 'px';
+        }
+
+        function hitTarget() {
+            aimScore++;
+            document.getElementById('aim-score').innerText = aimScore;
+            moveTarget();
+        }
+
+        /* --- 3. MEMORY MATCH --- */
+        const icons = ['🚀','🎮','👾','🎲','🎯','🏆'];
+        let memCards = [], flipped = [], matchedCount = 0;
+
+        function initMemory() {
+            memCards = [...icons, ...icons].sort(() => Math.random() - 0.5);
+            flipped = []; matchedCount = 0;
+            document.getElementById('mem-status').innerText = 'Pairs Found: 0 / 6';
+            const board = document.getElementById('mem-board');
+            board.innerHTML = '';
+            memCards.forEach((icon, idx) => {
+                const card = document.createElement('div');
+                card.className = 'mem-card';
+                card.dataset.index = idx;
+                card.onclick = () => flipCard(card, icon);
+                board.appendChild(card);
+            });
+        }
+
+        function flipCard(card, icon) {
+            if (flipped.length === 2 || card.classList.contains('flipped')) return;
+            card.classList.add('flipped');
+            card.innerText = icon;
+            flipped.push({ card, icon });
+            if (flipped.length === 2) {
+                if (flipped[0].icon === flipped[1].icon) {
+                    matchedCount++;
+                    document.getElementById('mem-status').innerText = `Pairs Found: ${matchedCount} / 6`;
+                    flipped = [];
+                } else {
+                    setTimeout(() => {
+                        flipped.forEach(item => { item.card.classList.remove('flipped'); item.card.innerText = ''; });
+                        flipped = [];
+                    }, 600);
+                }
+            }
+        }
+        initMemory();
+
+        /* --- 4. ROCK PAPER SCISSORS (VS AI) --- */
+        let pScore = 0, cScore = 0;
+        function playRPS(playerChoice) {
+            const choices = ['Rock', 'Paper', 'Scissors'];
+            const compChoice = choices[Math.floor(Math.random() * 3)];
+            let result = '';
+            if (playerChoice === compChoice) {
+                result = `Draw! Both chose ${playerChoice}`;
+            } else if (
+                (playerChoice === 'Rock' && compChoice === 'Scissors') ||
+                (playerChoice === 'Paper' && compChoice === 'Rock') ||
+                (playerChoice === 'Scissors' && compChoice === 'Paper')
+            ) {
+                pScore++;
+                result = `You Win! ${playerChoice} beats ${compChoice}`;
+            } else {
+                cScore++;
+                result = `Computer Wins! ${compChoice} beats ${playerChoice}`;
+            }
+            document.getElementById('rps-status').innerText = result;
+            document.getElementById('rps-score').innerText = `Player: ${pScore} | Computer: ${cScore}`;
+        }
+    </script>
+</body>
+  </html>
+  
